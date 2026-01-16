@@ -1,11 +1,18 @@
-import { config, logger } from '../config/index.js';
+import { logger } from '../config/index.js';
 import { ALERT_THRESHOLDS } from '../config/constants.js';
 import type { TokenMetrics, FilterResult } from '../types/index.js';
 
 /**
- * Check if token passes anti-rug filters
+ * Minimum marketcap threshold for auto-posting to channel
+ * Token harus mencapai 15k USD marketcap untuk di-post
  */
-export function checkAntiRug(metrics: TokenMetrics): FilterResult {
+const MIN_MARKETCAP_FOR_ALERT = 15000; // 15k USD
+
+/**
+ * Check if token has reached 15k marketcap threshold
+ * Token dari Pump.fun akan di-post otomatis ketika mencapai 15k MC
+ */
+export function check15kMarketcap(metrics: TokenMetrics): FilterResult {
   const details = {
     liquiditySol: metrics.liquiditySol,
     devSoldPercent: metrics.devSoldPercent,
@@ -14,44 +21,16 @@ export function checkAntiRug(metrics: TokenMetrics): FilterResult {
     mintEnabled: false,
   };
 
-  // Check minimum liquidity
-  if (metrics.liquiditySol < config.detection.minLiquiditySol) {
+  // Check if marketcap has reached 15k threshold
+  if (metrics.marketCap < MIN_MARKETCAP_FOR_ALERT) {
     return {
       passed: false,
-      reason: `Liquidity too low: ${metrics.liquiditySol.toFixed(1)} SOL (min: ${config.detection.minLiquiditySol} SOL)`,
+      reason: `Marketcap below 15k: $${metrics.marketCap.toLocaleString()} (min: $${MIN_MARKETCAP_FOR_ALERT.toLocaleString()})`,
       details,
     };
   }
 
-  // Check dev sold percentage
-  if (metrics.devSoldPercent > config.detection.maxDevSoldPercent) {
-    return {
-      passed: false,
-      reason: `Dev sold too much: ${metrics.devSoldPercent.toFixed(1)}% (max: ${config.detection.maxDevSoldPercent}%)`,
-      details,
-    };
-  }
-
-  // Check fake liquidity
-  if (metrics.fakeLiquidityPercent > config.detection.maxFakeLiquidityPercent) {
-    return {
-      passed: false,
-      reason: `Fake liquidity too high: ${metrics.fakeLiquidityPercent.toFixed(1)}% (max: ${config.detection.maxFakeLiquidityPercent}%)`,
-      details,
-    };
-  }
-
-  // Check LP removed (liquidity suddenly drops)
-  if (metrics.liquidity < 100 && metrics.marketCap > 10000) {
-    details.lpRemoved = true;
-    return {
-      passed: false,
-      reason: 'Liquidity appears to be removed (rug pull indicator)',
-      details,
-    };
-  }
-
-  // All checks passed
+  // Marketcap has reached 15k - ready for alert!
   return {
     passed: true,
     details,

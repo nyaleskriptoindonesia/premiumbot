@@ -106,22 +106,6 @@ export function getUpdateKeyboard(tokenAddress: string): InlineKeyboardMarkup {
 }
 
 /**
- * Get keyboard for rug warning
- */
-export function getRugWarningKeyboard(): InlineKeyboardMarkup {
-  return {
-    inline_keyboard: [
-      [
-        {
-          text: '⚠️ Learn More About Rug Pulls',
-          url: 'https://www.coingecko.com/learn/what-is-a-rug-pull',
-        },
-      ],
-    ],
-  };
-}
-
-/**
  * Create simple URL button
  */
 export function createUrlButton(text: string, url: string): InlineKeyboardButton {

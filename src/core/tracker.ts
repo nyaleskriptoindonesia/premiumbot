@@ -1,7 +1,6 @@
 import { config, logger } from '../config/index.js';
 import { tokenRepository } from '../db/repository.js';
 import { fetchTokenData } from '../solana/dexscreener.js';
-import { isLiquidityRemoved } from '../solana/filters.js';
 import { alerter } from './alerter.js';
 import type { TrackedTokenDoc, TokenUpdate } from '../types/index.js';
 
@@ -74,12 +73,6 @@ export class TokenTracker {
       const metrics = await fetchTokenData(token.tokenAddress);
       if (!metrics) {
         logger.debug({ tokenAddress: token.tokenAddress }, 'Could not fetch metrics for update');
-        return;
-      }
-
-      // Check for rug (liquidity removed)
-      if (isLiquidityRemoved(token.initialLiquidity, metrics.liquidity)) {
-        await alerter.sendRugAlert(token, 'Liquidity has been removed');
         return;
       }
 

@@ -43,10 +43,11 @@ export const ALERT_THRESHOLDS = {
   MAJOR_PUMP: 50,      // +50%
   MOONSHOT: 100,       // +100%
   
-  // Anti-rug thresholds
+  // Marketcap threshold for auto-post (Pump.fun tokens)
+  MIN_MARKETCAP_FOR_ALERT: 15000, // 15k USD - token harus mencapai ini untuk di-post
+  
+  // Optional safety thresholds (kept for reference)
   MIN_LIQUIDITY_SOL: 3,
-  MAX_DEV_SOLD_PERCENT: 40,
-  MAX_FAKE_LIQUIDITY_PERCENT: 30,
   MIN_HOLDERS: 10,
 } as const;
 

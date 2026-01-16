@@ -1,6 +1,6 @@
 import { config, logger } from '../config/index.js';
 import { tokenRepository, alertRepository } from '../db/repository.js';
-import { postTokenAlert, replyWithUpdate, sendRugWarning } from '../bot/index.js';
+import { postTokenAlert, replyWithUpdate } from '../bot/index.js';
 import type { TokenMetrics, TrackedTokenDoc } from '../types/index.js';
 
 /**
@@ -103,23 +103,6 @@ export class Alerter {
       );
     } catch (error) {
       logger.error({ error, tokenAddress: token.tokenAddress }, 'Failed to send update alert');
-    }
-  }
-
-  /**
-   * Send rug warning for a token
-   */
-  async sendRugAlert(token: TrackedTokenDoc, reason: string): Promise<void> {
-    try {
-      await sendRugWarning(token.messageId, token.name, reason);
-      await tokenRepository.markAsRugged(token.tokenAddress);
-      
-      logger.warn(
-        { token: token.symbol, reason },
-        '🚨 Rug alert sent'
-      );
-    } catch (error) {
-      logger.error({ error, tokenAddress: token.tokenAddress }, 'Failed to send rug alert');
     }
   }
 }

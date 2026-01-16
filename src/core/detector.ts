@@ -1,7 +1,7 @@
 import { logger } from '../config/index.js';
 import { solanaAdapter } from '../solana/adapter.js';
 import { fetchTokenData } from '../solana/dexscreener.js';
-import { checkAntiRug } from '../solana/filters.js';
+import { check15kMarketcap } from '../solana/filters.js';
 import { tokenRepository } from '../db/repository.js';
 import { alerter } from './alerter.js';
 import type { PoolInfo, TokenMetrics } from '../types/index.js';
@@ -62,12 +62,12 @@ export class TokenDetector {
         return;
       }
 
-      // Run anti-rug checks
-      const filterResult = checkAntiRug(metrics);
-      if (!filterResult.passed) {
+      // Check 15k marketcap threshold (Pump.fun tokens)
+      const marketcapCheck = check15kMarketcap(metrics);
+      if (!marketcapCheck.passed) {
         logger.info(
-          { tokenAddress, reason: filterResult.reason },
-          '🚫 Token rejected by anti-rug filter'
+          { tokenAddress, marketCap: metrics.marketCap, reason: marketcapCheck.reason },
+          '⏳ Token below 15k marketcap, waiting...'
         );
         return;
       }

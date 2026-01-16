@@ -162,27 +162,3 @@ export async function editMessage(
   }
 }
 
-/**
- * Send rug warning as reply
- */
-export async function sendRugWarning(
-  originalMessageId: number,
-  tokenName: string,
-  reason: string
-): Promise<void> {
-  const b = getBot();
-  const channelId = config.telegram.channelId;
-  
-  try {
-    const message = `⚠️ *RUG WARNING* — ${tokenName}\n\n${reason}\n\n🛑 Exercise extreme caution!`;
-    
-    await b.telegram.sendMessage(channelId, message, {
-      parse_mode: 'Markdown',
-      reply_parameters: { message_id: originalMessageId },
-    });
-    
-    logger.warn({ tokenName, reason }, '🚨 Rug warning sent');
-  } catch (error) {
-    logger.error({ error }, 'Failed to send rug warning');
-  }
-}
